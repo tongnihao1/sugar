@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="css/style.css?v=20251204a">
 <link rel="stylesheet" href="css/friends.css?v=20251117a">
-<link rel="stylesheet" href="css/profile.css?v=20251117a">
+<link rel="stylesheet" href="css/profile.css?v=20251204b">
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -97,6 +97,29 @@
     </div>
   </section>
 
+  <!-- ===== 圣诞树的访客 ===== -->
+  <section class="prof-section">
+    <div class="prof-wrap">
+      <div class="prof-section-head">
+        <h2>圣诞树下来过谁</h2>
+        <span class="counter" id="visitTotal">只算圣诞页</span>
+      </div>
+      <div class="prof-visit">
+        <div class="prof-visit-nums">
+          <div><b id="visitTotalNum">—</b><span>一共打开</span></div>
+          <div><b id="visitToday">—</b><span>今天</span></div>
+          <div><b id="visitWeek">—</b><span>近七天</span></div>
+        </div>
+        <div class="prof-visit-chart" id="visitChart" role="img" aria-label="近七天每天的打开次数"></div>
+        <p class="prof-visit-note">
+          只数打开次数，不记名字，也不存 IP：同一个人多开几次就算几次。
+          统计来自<a href="christmas/index.html">那棵圣诞树</a>。
+        </p>
+        <ul class="prof-visit-recent" id="visitRecent" hidden></ul>
+      </div>
+    </div>
+  </section>
+
   <!-- ===== 我回过的话 ===== -->
   <section class="prof-section">
     <div class="prof-wrap">
@@ -122,6 +145,6 @@
 <div class="fri-toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/auth.js?v=20251117a"></script>
-<script src="js/profile.js?v=20251117a"></script>
+<script src="js/profile.js?v=20251204b"></script>
 </body>
 </html>

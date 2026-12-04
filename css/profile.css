@@ -222,3 +222,105 @@
 /* 有些元素自带 display（如 .btn 的 inline-flex），会盖掉 [hidden] 的 display:none，
    这里统一兜住，保证 hidden 真的隐藏。只作用于本页，不影响其他页面。 */
 [hidden]{display:none !important}
+
+
+/* ===== 圣诞树的访客 ===== */
+.prof-visit{
+  background:var(--cream);
+  border:1px solid var(--line);
+  border-radius:var(--r-md);
+  padding:clamp(16px,3vw,22px);
+}
+.prof-visit-nums{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-bottom:clamp(14px,2.6vw,18px);
+  text-align:center;
+}
+.prof-visit-nums b{
+  display:block;
+  font-family:var(--serif);
+  font-size:clamp(1.3rem,3.8vw,1.6rem);
+  line-height:1.15;
+  color:var(--rose-deep);
+  font-variant-numeric:tabular-nums;
+}
+.prof-visit-nums span{
+  display:block;
+  margin-top:4px;
+  font-size:.74rem;
+  letter-spacing:.03em;
+  color:var(--ink-3);
+}
+
+.prof-visit-chart{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:clamp(5px,1.4vw,10px);
+  height:104px;
+  padding:8px 4px 0;
+  border-radius:10px;
+  background:linear-gradient(180deg,rgba(255,246,239,0),rgba(255,237,228,.55));
+}
+.prof-bar{
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  gap:6px;
+}
+.prof-bar-track{
+  flex:1 1 auto;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  min-height:0;
+}
+.prof-bar i{
+  display:block;
+  width:100%;
+  max-width:32px;
+  min-height:4px;
+  border-radius:4px 4px 2px 2px;
+  background:rgba(223,97,137,.34);
+  transition:height .5s cubic-bezier(.22,1,.36,1);
+}
+.prof-bar.is-today i{background:var(--rose)}
+.prof-bar em{
+  font-style:normal;
+  font-size:.66rem;
+  line-height:1;
+  letter-spacing:.02em;
+  color:var(--ink-3);
+  font-variant-numeric:tabular-nums;
+  text-align:center;
+}
+.prof-bar.is-today em{color:var(--rose-deep)}
+
+.prof-visit-note{
+  margin-top:14px;
+  font-size:.76rem;
+  line-height:1.85;
+  color:var(--ink-3);
+}
+.prof-visit-note a{
+  color:var(--rose-deep);
+  text-decoration:none;
+  border-bottom:1px solid rgba(223,97,137,.35);
+}
+.prof-visit-recent{
+  margin-top:8px;
+  padding-top:6px;
+  border-top:1px dashed var(--line);
+}
+.prof-visit-off{
+  margin:0;
+  padding:32px 0;
+  text-align:center;
+  font-size:.8rem;
+  color:var(--ink-3);
+}
+
+@media (prefers-reduced-motion:reduce){
+  .prof-bar i{transition:none}
+}
