@@ -50,9 +50,35 @@ export async function recordVisit(path = "/", mode = "guest") {
   }
 }
 
-/** 读聚合统计：{ total, today, week: 7, last7: [{ day, count }] } */
+/** 只取「圣诞树」这一档（库里建了 visit_stats_split 才有） */
+async function fetchTreeOnly() {
+  try {
+    const res = await fetch(`${URL_BASE}/rest/v1/rpc/visit_stats_split`, {
+      method: "POST",
+      headers: headers(),
+      body: "{}",
+    });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    if (!Array.isArray(rows)) return null;
+    const row = rows.find((r) => r && r.scope === "tree");
+    if (!row) return null;
+    return {
+      total: Number(row.total || 0),
+      today: Number(row.today || 0),
+      last7: Array.isArray(row.last7) ? row.last7 : [],
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+/** 读聚合统计：{ total, today, week: 7, last7: [{ day, count }] }
+ *  优先只算圣诞树这一档；没建分开统计的函数时退回全站总量。 */
 export async function fetchStats() {
   if (!visitsReady()) return null;
+  const tree = await fetchTreeOnly();
+  if (tree) return tree;
   try {
     const res = await fetch(`${URL_BASE}/rest/v1/rpc/tree_visit_stats`, {
       method: "POST",

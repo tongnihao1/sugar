@@ -32,10 +32,7 @@
     emptyS:   $('#saidEmpty'),
     toast:    $('#toast'),
     vTotal:   $('#visitTotal'),
-    vTotalN:  $('#visitTotalNum'),
-    vToday:   $('#visitToday'),
-    vWeek:    $('#visitWeek'),
-    vChart:   $('#visitChart'),
+    vGrid:    $('#visitGrid'),
     vRecent:  $('#visitRecent')
   };
 
@@ -168,9 +165,8 @@
     return p.length === 3 ? (Number(p[1])) + '/' + (Number(p[2])) : '';
   }
 
-  function renderChart(last7) {
-    if (!el.vChart) return;
-    if (!last7.length) { el.vChart.innerHTML = ''; return; }
+  function barsHtml(last7) {
+    if (!last7.length) return '';
     var max = 1;
     last7.forEach(function (d) { max = Math.max(max, Number(d.count || 0)); });
     var todayIso = last7[last7.length - 1].day;
@@ -184,7 +180,27 @@
         '<em>' + esc(dayLabel(d.day)) + '</em>' +
         '</div>';
     });
-    el.vChart.innerHTML = html;
+    return html;
+  }
+
+  /* 一块统计卡：标题 + 三个数 + 近七天柱状图 */
+  function panel(scope, title, hint, data) {
+    var last7 = Array.isArray(data.last7) ? data.last7 : [];
+    var total = Number(data.total || 0);
+    var today = Number(data.today || 0);
+    var week = last7.reduce(function (s, d) { return s + Number(d.count || 0); }, 0);
+    return '<article class="prof-visit is-' + scope + '">' +
+      '<h3 class="prof-visit-title">' + esc(title) + '</h3>' +
+      '<div class="prof-visit-nums">' +
+        '<div><b>' + fmtNum(total) + '</b><span>一共打开</span></div>' +
+        '<div><b>' + fmtNum(today) + '</b><span>今天</span></div>' +
+        '<div><b>' + fmtNum(week) + '</b><span>近七天</span></div>' +
+      '</div>' +
+      '<div class="prof-visit-chart" role="img" aria-label="近七天每天的打开次数">' +
+        barsHtml(last7) +
+      '</div>' +
+      '<p class="prof-visit-sub">' + esc(hint) + '</p>' +
+      '</article>';
   }
 
   function postRpc(name, payload) {
@@ -216,24 +232,42 @@
       .catch(function () {});
   }
 
-  function loadVisits() {
-    if (!el.vChart) return;
-    postRpc('tree_visit_stats')
-      .then(function (data) {
-        if (!data) throw new Error('no stats');
-        var total = Number(data.total || 0);
-        var today = Number(data.today || 0);
-        var last7 = Array.isArray(data.last7) ? data.last7 : [];
-        var week = last7.reduce(function (s, d) { return s + Number(d.count || 0); }, 0);
+  function sumTotal(a, b) {
+    return fmtNum(Number(a && a.total || 0) + Number(b && b.total || 0));
+  }
 
-        el.vTotalN.textContent = fmtNum(total);
-        el.vToday.textContent = fmtNum(today);
-        el.vWeek.textContent = fmtNum(week);
-        renderChart(last7);
+  function loadVisits() {
+    if (!el.vGrid) return;
+
+    postRpc('visit_stats_split')
+      .then(function (rows) {
+        if (!Array.isArray(rows) || !rows.length) throw new Error('no split');
+        var tree = null, site = null;
+        rows.forEach(function (r) {
+          if (r.scope === 'tree') tree = r;
+          else if (r.scope === 'site') site = r;
+        });
+        tree = tree || { total: 0, today: 0, last7: [] };
+        site = site || { total: 0, today: 0, last7: [] };
+
+        el.vGrid.innerHTML =
+          panel('tree', '圣诞树', '打开 christmas 那棵树才算这里。', tree) +
+          panel('site', '网站', '首页、朋友圈、照片桌这些页面算这里。', site);
+        if (el.vTotal) el.vTotal.textContent = '共 ' + sumTotal(tree, site) + ' 次';
         return loadRecent();
       })
       .catch(function () {
-        if (el.vChart) el.vChart.innerHTML = '<p class="prof-visit-off">读不到访问数据，过一会儿再刷新看看。</p>';
+        /* 库里还没有分开统计的函数时，先退回全站总数，不空着 */
+        postRpc('tree_visit_stats')
+          .then(function (data) {
+            if (!data) throw new Error('no stats');
+            el.vGrid.innerHTML = panel('site', '全站', '分开统计的函数还没建，这里先显示总数。', data);
+            if (el.vTotal) el.vTotal.textContent = '共 ' + fmtNum(Number(data.total || 0)) + ' 次';
+            return loadRecent();
+          })
+          .catch(function () {
+            el.vGrid.innerHTML = '<p class="prof-visit-off">读不到访问数据，过一会儿再刷新看看。</p>';
+          });
       });
   }
 

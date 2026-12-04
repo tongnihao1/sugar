@@ -9,10 +9,14 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23FCE3EA'/%3E%3Cpath d='M16 24.5s-8.4-5.4-8.4-11.4A4.7 4.7 0 0116 10a4.7 4.7 0 018.4 3.1c0 6-8.4 11.4-8.4 11.4z' fill='%23DF6189'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20251204c">
+<link rel="stylesheet" href="css/style.css?v=20251204d">
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
+<a class="site-user" id="siteUser" href="page-profile.html" data-tip="我的主页" aria-label="我的主页">
+  <span class="site-user-face" id="siteUserFace">·</span>
+</a>
+
 <canvas id="sugarFall" aria-hidden="true"></canvas>
 <div class="glow-wrap" aria-hidden="true"><div class="cursor-glow" id="cursorGlow"></div></div>
 
@@ -30,7 +34,6 @@
         <a class="btn btn-ghost" href="page-friends.html">去朋友圈</a>
         <a class="btn btn-ghost" href="#moods">翻翻心事</a>
         <a class="btn btn-ghost" href="page-gallery.html">撒一桌照片</a>
-        <a class="btn btn-ghost" href="page-profile.html">我的主页</a>
         <a class="btn btn-ghost" href="christmas/index.html">圣诞树</a>
       </div>
     </div>
@@ -101,31 +104,6 @@
           <span>下一张</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
         </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== 视图：圣诞树入口 ===== -->
-  <section class="section xmas" id="xmas">
-    <div class="wrap">
-      <div class="xmas-card">
-        <div class="xmas-frame">
-          <a class="xmas-shot" href="christmas/index.html" aria-label="打开这棵圣诞树">
-            <img src="christmas/cover.png" alt="夜色里一棵由光点聚成的圣诞树，树尖是一颗心，脚下绕着光环">
-          </a>
-        </div>
-        <div class="xmas-copy">
-          <p class="xmas-kicker">十二月的另一个角落</p>
-          <h2>一棵听得懂手的树</h2>
-          <p class="xmas-lede">
-            散落的星光会跟着手的动作聚成一棵树：握拳收拢、张开散开、旋掌转动，
-            比一个 OK，星光四散，浮出一句心里话。照片也能一张张挂上去，摄像头画面只在本机处理。
-          </p>
-          <div class="xmas-actions">
-            <a class="btn btn-primary" href="christmas/index.html">点亮这棵树</a>
-            <span class="xmas-hint">要开摄像头才有手势；不开也能「无摄像头漫游」</span>
-          </div>
-        </div>
       </div>
     </div>
   </section>
@@ -303,6 +281,8 @@
 <script src="js/reel.js?v=20251115b"></script>
 <script src="js/main.js?v=20251115b"></script>
 <script src="js/visit.js?v=20251204c"></script>
+<script>/* 右上角头像显示当前账号首字母 */try{var u=sessionStorage.getItem('sugar-lane:user')||'';if(u){var f=document.getElementById('siteUserFace'),a=document.getElementById('siteUser');if(f){f.textContent=u.charAt(0).toUpperCase();}if(a){a.setAttribute('data-tip',u+' 的主页');a.setAttribute('aria-label',u+' 的主页');}}}catch(e){}</script>
+
 
 </body>
 </html>

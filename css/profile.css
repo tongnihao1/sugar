@@ -324,3 +324,39 @@
 @media (prefers-reduced-motion:reduce){
   .prof-bar i{transition:none}
 }
+
+
+/* 分开统计：圣诞树 / 网站 两张卡 */
+.prof-visit-grid{
+  display:grid;
+  gap:clamp(12px,2.4vw,16px);
+  align-items:start;
+}
+@media (min-width:720px){
+  .prof-visit-grid{grid-template-columns:1fr 1fr}
+}
+.prof-visit-title{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin-bottom:12px;
+  font-family:var(--serif);
+  font-size:.98rem;
+  font-weight:400;
+  letter-spacing:.04em;
+  color:var(--ink);
+}
+.prof-visit-title::before{
+  content:"";
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--rose);
+}
+.prof-visit.is-tree .prof-visit-title::before{background:var(--mint)}
+.prof-visit-sub{
+  margin-top:10px;
+  font-size:.72rem;
+  line-height:1.7;
+  color:var(--ink-3);
+}
+.prof-visit-note{margin-top:14px}

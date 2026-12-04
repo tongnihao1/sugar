@@ -221,6 +221,52 @@ img{display:block;max-width:100%}
   max-width:27rem;
 }
 .hero-actions .btn{justify-content:center}
+.hero-actions .btn-primary{grid-column:span 2}
+
+/* 右上角账号头像：像常见站点一样，点一下进我的主页 */
+.site-user{
+  position:fixed;
+  top:clamp(12px,2.2vw,20px);
+  right:clamp(12px,2.2vw,20px);
+  z-index:40;
+  width:clamp(40px,7vw,46px);
+  height:clamp(40px,7vw,46px);
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:var(--rose);
+  color:#FFF8F6;
+  font-family:var(--serif);
+  font-size:clamp(1rem,2.6vw,1.15rem);
+  text-decoration:none;
+  box-shadow:0 10px 22px -12px rgba(178,62,104,.9),0 0 0 3px rgba(255,252,249,.86);
+  transition:transform .25s cubic-bezier(.2,.7,.3,1),box-shadow .25s,background-color .2s;
+}
+.site-user:hover,.site-user:focus-visible{transform:translateY(-2px) scale(1.04);background:var(--rose-deep)}
+.site-user:focus-visible{outline:2px solid var(--rose-deep);outline-offset:4px}
+.site-user::after{
+  content:attr(data-tip);
+  position:absolute;
+  top:calc(100% + 9px);
+  right:0;
+  padding:4px 10px;
+  border-radius:999px;
+  background:var(--ink);
+  color:#FFF8F6;
+  font-family:var(--sans);
+  font-size:.7rem;
+  letter-spacing:.02em;
+  white-space:nowrap;
+  opacity:0;
+  transform:translateY(-3px);
+  transition:opacity .2s,transform .2s;
+  pointer-events:none;
+}
+.site-user:hover::after,.site-user:focus-visible::after{opacity:1;transform:translateY(0)}
+
+@media (prefers-reduced-motion:reduce){
+  .site-user,.site-user::after{transition:none}
+}
 
 /* 手写便签 */
 .hero-note{
@@ -1236,89 +1282,4 @@ img{display:block;max-width:100%}
       rgba(255,246,239,.92) 0%, rgba(255,246,239,0) 14%,
       rgba(255,246,239,0) 86%, rgba(255,246,239,.92) 100%);
   }
-}
-
-
-/* ===== 圣诞树入口（首页） ===== */
-
-.xmas{padding-top:clamp(6px,1.6vw,16px)}
-.xmas-card{
-  display:grid;
-  grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);
-  gap:clamp(20px,4vw,46px);
-  align-items:center;
-  padding:clamp(16px,2.6vw,30px);
-  border:1px solid rgba(223,97,137,.16);
-  border-radius:var(--r-lg);
-  background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,246,239,.46));
-  box-shadow:var(--shadow-soft);
-}
-.xmas-frame{
-  position:relative;
-  transform:rotate(-.7deg);
-  transition:transform .55s cubic-bezier(.22,1,.36,1);
-}
-.xmas-shot{
-  display:block;
-  border-radius:14px;
-  overflow:hidden;
-  background:#07110d;
-  box-shadow:0 24px 46px -28px rgba(30,20,24,.6);
-  transition:box-shadow .55s;
-}
-.xmas-shot img{
-  display:block;
-  width:100%;
-  height:auto;
-  aspect-ratio:720/655;
-  object-fit:cover;
-}
-.xmas-frame:hover{transform:rotate(0deg) translateY(-4px)}
-.xmas-frame:hover .xmas-shot{box-shadow:0 32px 56px -26px rgba(30,20,24,.62)}
-.xmas-shot:focus-visible{outline:2px solid var(--rose);outline-offset:4px}
-.xmas-kicker{
-  font-size:.76rem;
-  letter-spacing:.16em;
-  color:var(--ink-3);
-  margin-bottom:.7em;
-}
-.xmas-copy h2{
-  font-family:var(--serif);
-  font-weight:400;
-  font-size:clamp(24px,3.4vw,34px);
-  line-height:1.25;
-  letter-spacing:.03em;
-  color:var(--ink);
-}
-.xmas-lede{
-  margin-top:.9em;
-  max-width:30em;
-  font-size:.92rem;
-  font-weight:300;
-  line-height:1.9;
-  color:var(--ink-2);
-}
-.xmas-actions{
-  margin-top:1.5em;
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:.7rem 1rem;
-}
-.xmas-hint{
-  font-size:.76rem;
-  font-weight:300;
-  line-height:1.7;
-  color:var(--ink-3);
-}
-
-@media (max-width:920px){
-  .xmas-card{grid-template-columns:minmax(0,1fr);gap:clamp(18px,3.4vw,26px)}
-  .xmas-frame{transform:rotate(-.5deg)}
-  .xmas-lede{font-size:.9rem}
-}
-
-@media (prefers-reduced-motion:reduce){
-  .xmas-frame,.xmas-shot{transition:none}
-  .xmas-frame:hover{transform:rotate(-.7deg)}
 }
