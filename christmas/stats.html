@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>访问记录 · A Christmas Wish</title>
+<meta name="description" content="A Christmas Wish 圣诞树的游客访问记录：总访问量、今日访问与最近七天趋势。" />
+<style>
+  :root{
+    --bg:#05060d;
+    --panel:rgba(255,255,255,.035);
+    --line:rgba(232,201,138,.18);
+    --gold:#e8c98a;
+    --gold-bright:#f6dfb2;
+    --cream:#f6efe4;
+    --muted:#8f887c;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 700px at 50% -10%, rgba(232,201,138,.10), transparent 60%),
+      radial-gradient(900px 500px at 12% 110%, rgba(90,140,220,.10), transparent 65%),
+      var(--bg);
+    color:var(--cream);
+    font-family:"Noto Serif SC","Songti SC","Source Han Serif SC",Georgia,"Times New Roman",serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100%;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:34px 24px 72px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:36px}
+  .brand{font-size:13px;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}
+  .back{
+    color:var(--muted);text-decoration:none;font-size:13px;letter-spacing:.06em;
+    border:1px solid var(--line);border-radius:999px;padding:7px 14px;transition:.25s;
+  }
+  .back:hover{color:var(--gold-bright);border-color:rgba(232,201,138,.5)}
+  h1{margin:0 0 8px;font-size:clamp(30px,5vw,44px);font-weight:400;letter-spacing:.04em}
+  .sub{margin:0 0 40px;color:var(--muted);font-size:12px;letter-spacing:.28em;text-transform:uppercase}
+  .hero{
+    border:1px solid var(--line);border-radius:22px;padding:34px 28px;
+    background:linear-gradient(180deg,rgba(232,201,138,.07),rgba(255,255,255,.015));
+    text-align:center;position:relative;overflow:hidden;
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(420px 160px at 50% 0%,rgba(232,201,138,.16),transparent 70%);
+  }
+  .big{
+    font-size:clamp(46px,11vw,86px);line-height:1;color:var(--gold-bright);
+    font-variant-numeric:tabular-nums;letter-spacing:.02em;
+    text-shadow:0 0 32px rgba(232,201,138,.28);
+  }
+  .cap{margin-top:14px;color:var(--muted);font-size:13px;letter-spacing:.2em}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 40px}
+  .card{
+    border:1px solid var(--line);border-radius:16px;padding:18px 16px;background:var(--panel);
+  }
+  .card span{display:block;color:var(--muted);font-size:12px;letter-spacing:.14em;margin-bottom:8px}
+  .card b{font-size:26px;font-weight:400;color:var(--cream);font-variant-numeric:tabular-nums}
+  .chart h2{
+    margin:0 0 22px;font-size:13px;font-weight:400;letter-spacing:.22em;
+    color:var(--muted);text-transform:uppercase;
+  }
+  .bars{
+    display:grid;grid-template-columns:repeat(7,1fr);gap:10px;align-items:end;
+    height:220px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--panel);
+  }
+  .bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:8px}
+  .bar__num{font-size:12px;color:var(--gold);font-variant-numeric:tabular-nums}
+  .bar__fill{
+    width:100%;max-width:46px;border-radius:8px 8px 3px 3px;min-height:3px;
+    background:linear-gradient(180deg,var(--gold-bright),rgba(232,201,138,.28));
+    box-shadow:0 0 18px rgba(232,201,138,.18) inset;
+    transition:height .8s cubic-bezier(.2,.8,.2,1);
+  }
+  .bar__day{font-size:11px;color:var(--muted);letter-spacing:.06em;white-space:nowrap}
+  .note{margin-top:26px;color:var(--muted);font-size:13px;line-height:1.75}
+  .note code{color:var(--gold);background:rgba(232,201,138,.08);padding:2px 6px;border-radius:5px;font-size:12px}
+  .badge{display:inline-block;margin-bottom:14px;font-size:12px;letter-spacing:.16em;color:var(--gold)}
+  .skeleton{color:var(--muted);letter-spacing:.2em;font-size:13px}
+  @media (max-width:560px){
+    .cards{grid-template-columns:1fr;gap:10px}
+    .bars{height:180px;gap:6px;padding:12px}
+    .bar__day{font-size:10px}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <div class="brand">✦ A Christmas Wish</div>
+    <a class="back" href="./index.html">← 回到圣诞树</a>
+  </div>
+
+  <h1>访问记录</h1>
+  <p class="sub">Visitor Log · 每一次点亮都被记下</p>
+
+  <section class="hero">
+    <div class="big" id="total">—</div>
+    <div class="cap">总访问次数 · TOTAL VISITS</div>
+  </section>
+
+  <div class="cards">
+    <div class="card"><span>今日</span><b id="today">—</b></div>
+    <div class="card"><span>近 7 日</span><b id="week">—</b></div>
+    <div class="card"><span>日均</span><b id="avg">—</b></div>
+  </div>
+
+  <section class="chart">
+    <h2>最近 7 天</h2>
+    <div class="bars" id="bars"><div class="skeleton">载入中…</div></div>
+  </section>
+
+  <p class="note" id="note"></p>
+</main>
+
+<script type="module">
+import { visitsReady, fetchStats, fmtNum } from "./visits.js";
+
+const el = (id) => document.getElementById(id);
+const note = el("note");
+const bars = el("bars");
+
+function renderBars(list) {
+  if (!list.length) {
+    bars.innerHTML = '<div class="skeleton">还没有数据</div>';
+    return;
+  }
+  const max = Math.max(1, ...list.map((d) => Number(d.count) || 0));
+  bars.innerHTML = list.map((d) => {
+    const c = Number(d.count) || 0;
+    const h = Math.max(2, Math.round((c / max) * 100));
+    const day = String(d.day || "").slice(5); // MM-DD
+    return `<div class="bar" title="${d.day} · ${c} 次">
+      <div class="bar__num">${c}</div>
+      <div class="bar__fill" style="height:${h}%"></div>
+      <div class="bar__day">${day}</div>
+    </div>`;
+  }).join("");
+}
+
+async function load() {
+  if (!visitsReady()) {
+    el("total").textContent = "未配置";
+    el("today").textContent = "—";
+    el("week").textContent = "—";
+    el("avg").textContent = "—";
+    bars.innerHTML = '<div class="skeleton">等待连接数据库</div>';
+    note.innerHTML = `还没填 Supabase 配置。打开 <code>supabase-config.js</code>，把 <code>SUPABASE_URL</code> 和 <code>SUPABASE_ANON_KEY</code> 换成你自己项目的值即可（anon 公钥可以公开）。建表 SQL 见 <code>supabase-setup.sql</code>。`;
+    return;
+  }
+
+  const stats = await fetchStats();
+  if (!stats) {
+    el("total").textContent = "—";
+    bars.innerHTML = '<div class="skeleton">读取失败</div>';
+    note.innerHTML = `读取失败：可能是网络问题，或 <code>tree_visits</code> 表 / <code>tree_visit_stats()</code> 还没建好。到 Supabase 的 SQL Editor 跑一遍 <code>supabase-setup.sql</code> 再刷新。`;
+    return;
+  }
+
+  el("total").textContent = fmtNum(stats.total);
+  el("today").textContent = fmtNum(stats.today);
+  const weekSum = stats.last7.reduce((s, d) => s + (Number(d.count) || 0), 0);
+  el("week").textContent = fmtNum(weekSum);
+  const avg = stats.last7.length ? weekSum / stats.last7.length : 0;
+  el("avg").textContent = avg >= 10 ? fmtNum(Math.round(avg)) : avg.toFixed(1).replace(/\.0$/, "");
+  renderBars(stats.last7);
+  note.innerHTML = `数据来自 Supabase（游客模式，仅计数，不记录任何身份信息）。打开圣诞树页面时自动 +1，重复刷新会重复计数。`;
+}
+
+load();
+</script>
+</body>
+</html>
