@@ -215,10 +215,12 @@ img{display:block;max-width:100%}
 }
 .hero-actions{
   margin-top:2.2em;
-  display:flex;
-  flex-wrap:wrap;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
   gap:.8rem;
+  max-width:27rem;
 }
+.hero-actions .btn{justify-content:center}
 
 /* 手写便签 */
 .hero-note{

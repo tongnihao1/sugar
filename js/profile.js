@@ -153,6 +153,16 @@
     return Number(n || 0).toLocaleString('zh-CN');
   }
 
+  function pageName(p) {
+    var s = String(p || '');
+    if (s.indexOf('/christmas') > -1) return '圣诞树';
+    if (s.indexOf('page-friends') > -1) return '朋友圈';
+    if (s.indexOf('page-profile') > -1) return '我的主页';
+    if (s.indexOf('page-gallery') > -1) return '照片桌';
+    if (s.indexOf('login') > -1) return '登录页';
+    return '首页';
+  }
+
   function dayLabel(iso) {
     var p = String(iso || '').split('-');
     return p.length === 3 ? (Number(p[1])) + '/' + (Number(p[2])) : '';
@@ -194,10 +204,10 @@
       .then(function (rows) {
         if (!Array.isArray(rows) || !rows.length || !el.vRecent) return;
         el.vRecent.innerHTML = rows.map(function (v) {
-          var from = v.referrer ? String(v.referrer) : '直接打开';
-          var tail = v.screen ? ' · ' + v.screen : '';
+          var sc = v.screen ? String(v.screen).replace('x', '×') : '';
           return '<li class="prof-line">' +
-            '<span class="prof-line-body">' + esc(from + tail) + '</span>' +
+            '<b>' + esc(pageName(v.path)) + '</b>' +
+            '<span class="prof-line-body">' + esc(sc) + '</span>' +
             '<span class="prof-line-time">' + esc(relTime(v.created_at)) + '</span>' +
             '</li>';
         }).join('');
