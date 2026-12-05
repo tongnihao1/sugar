@@ -13,6 +13,7 @@
   })();
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   var el = {
     whoami:   $('#whoami'),
@@ -33,7 +34,18 @@
     toast:    $('#toast'),
     vTotal:   $('#visitTotal'),
     vGrid:    $('#visitGrid'),
-    vRecent:  $('#visitRecent')
+    vRecent:  $('#visitRecent'),
+    contentM: $('#contentStatM'),
+    contentC: $('#contentStatC'),
+    contentR: $('#contentStatR'),
+    pubM:     $('#pubMomentCount'),
+    pubC:     $('#pubCommentCount'),
+    pubR:     $('#pubReplyCount'),
+    ambience: $('#settingAmbience'),
+    compact:  $('#settingCompact'),
+    sort:     $('#settingSort'),
+    resetSettings: $('#resetSettings'),
+    settingsHint: $('#settingsHint')
   };
 
   var toastTimer = null;
@@ -67,6 +79,7 @@
     var s = (err && err.message) ? err.message : String(err);
     if (/Failed to fetch|NetworkError/i.test(s)) return '连不上服务器，等一下再试';
     if (/permission denied/i.test(s)) return '没有权限读这张表，让站主看一下授权';
+    if (/parent_id.*does not exist|parent_id.*could not be found/i.test(s)) return '评论回复还没启用，请先执行 add-comment-replies.sql';
     return s.slice(0, 120);
   }
 
@@ -80,6 +93,76 @@
         if (!r.ok) return r.text().then(function (t) { throw new Error(t.slice(0, 200)); });
         return r.json();
       });
+  }
+
+  function apiGetAll(path, query) {
+    var pageSize = 200;
+    var offset = 0;
+    var all = [];
+    function nextPage() {
+      var q = (query ? query + '&' : '') + 'limit=' + pageSize + '&offset=' + offset;
+      return apiGet(path, q).then(function (rows) {
+        rows = rows || [];
+        all = all.concat(rows);
+        if (rows.length < pageSize) return all;
+        offset += rows.length;
+        return nextPage();
+      });
+    }
+    return nextPage();
+  }
+
+  function byBatches(ids, fetchBatch) {
+    var jobs = [];
+    for (var i = 0; i < ids.length; i += 50) {
+      jobs.push(fetchBatch(ids.slice(i, i + 50)));
+    }
+    return Promise.all(jobs).then(function (groups) {
+      return Array.prototype.concat.apply([], groups);
+    });
+  }
+
+  function quotedIds(ids) {
+    return ids.map(function (id) { return '"' + id + '"'; }).join(',');
+  }
+
+  function directReplies(ids) {
+    if (!ids.length) return Promise.resolve([]);
+    return byBatches(ids, function (batch) {
+      return apiGetAll('/comments',
+        'select=id,moment_id,author,body,created_at,parent_id&parent_id=in.(' + quotedIds(batch) + ')' +
+        '&author=neq.' + encodeURIComponent(ME) + '&order=created_at.desc');
+    }).then(function (rows) {
+      var seen = {};
+      return rows.filter(function (row) {
+        if (seen[row.id]) return false;
+        seen[row.id] = true;
+        return true;
+      }).sort(function (a, b) {
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      });
+    });
+  }
+
+  function momentMap(comments, replies) {
+    var seen = {};
+    comments.concat(replies).forEach(function (c) { seen[c.moment_id] = true; });
+    var ids = Object.keys(seen);
+    if (!ids.length) return Promise.resolve({});
+    return byBatches(ids, function (batch) {
+      return apiGetAll('/moments',
+        'select=id,caption,created_at&id=in.(' + quotedIds(batch) + ')&order=created_at.desc');
+    }).then(function (rows) {
+      var map = {};
+      rows.forEach(function (m) { map[m.id] = m; });
+      return map;
+    });
+  }
+
+  function sourceText(comment, moments) {
+    var moment = moments[comment.moment_id];
+    var caption = moment && (moment.caption || '').trim();
+    return '来源朋友圈：' + (caption || '一条照片动态');
   }
 
   /* ---------- 渲染 ---------- */
@@ -105,7 +188,7 @@
     el.grid.innerHTML = html;
   }
 
-  function renderReceived(list) {
+  function renderReceived(list, myComments, moments) {
     if (!list.length) {
       el.received.innerHTML = '';
       el.received.hidden = true;
@@ -114,18 +197,24 @@
     }
     el.emptyR.hidden = true;
     el.received.hidden = false;
+    var mine = {};
+    myComments.forEach(function (c) { mine[c.id] = c; });
     var html = '';
     list.forEach(function (c) {
+      var parent = mine[c.parent_id];
       html += '<li class="prof-line">' +
         '<b>' + esc(c.author) + '</b>' +
+        '<span class="prof-line-kind">回复我</span>' +
         '<span class="prof-line-body">' + esc(c.body) + '</span>' +
         '<span class="prof-line-time">' + esc(relTime(c.created_at)) + '</span>' +
+        '<span class="prof-line-context">我的原话：' + esc(parent ? parent.body : '原评论') + '</span>' +
+        '<span class="prof-line-source">' + esc(sourceText(c, moments)) + '</span>' +
         '</li>';
     });
     el.received.innerHTML = html;
   }
 
-  function renderSaid(list) {
+  function renderSaid(list, moments) {
     if (!list.length) {
       el.said.innerHTML = '';
       el.said.hidden = true;
@@ -137,8 +226,10 @@
     var html = '';
     list.forEach(function (c) {
       html += '<li class="prof-line">' +
+        '<span class="prof-line-kind">' + (c.parent_id ? '回复' : '评论') + '</span>' +
         '<span class="prof-line-body">' + esc(c.body) + '</span>' +
         '<span class="prof-line-time">' + esc(relTime(c.created_at)) + '</span>' +
+        '<span class="prof-line-source">' + esc(sourceText(c, moments)) + '</span>' +
         '</li>';
     });
     el.said.innerHTML = html;
@@ -271,6 +362,122 @@
       });
   }
 
+  /* ---------- 面板与本地设置 ---------- */
+
+  function showPanel(name) {
+    if (!/^(settings|about|stats|publications)$/.test(name)) name = 'publications';
+    $$('[data-panel]').forEach(function (panel) {
+      panel.hidden = panel.dataset.panel !== name;
+    });
+    $$('[data-panel-link]').forEach(function (tab) {
+      var active = tab.dataset.panelLink === name;
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.tabIndex = active ? 0 : -1;
+    });
+  }
+
+  function bindTabs(selector, onSelect) {
+    var tabs = $$(selector);
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener('keydown', function (ev) {
+        var next = -1;
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') next = (index + 1) % tabs.length;
+        if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') next = (index - 1 + tabs.length) % tabs.length;
+        if (ev.key === 'Home') next = 0;
+        if (ev.key === 'End') next = tabs.length - 1;
+        if (next < 0) return;
+        ev.preventDefault();
+        tabs[next].focus();
+        onSelect(tabs[next]);
+      });
+    });
+  }
+
+  function bindPanels() {
+    var tabs = $$('[data-panel-link]');
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        showPanel(tab.dataset.panelLink);
+      });
+    });
+    bindTabs('[data-panel-link]', function (tab) { tab.click(); });
+    window.addEventListener('hashchange', function () {
+      showPanel(location.hash.slice(1));
+    });
+    showPanel(location.hash.slice(1));
+
+    var sideTabs = $('.prof-tabs');
+    function syncOrientation() {
+      if (sideTabs) sideTabs.setAttribute('aria-orientation', window.innerWidth <= 820 ? 'horizontal' : 'vertical');
+    }
+    window.addEventListener('resize', syncOrientation);
+    syncOrientation();
+  }
+
+  function showPublication(name) {
+    if (!/^(moments|comments|replies)$/.test(name)) name = 'moments';
+    $$('[data-publication]').forEach(function (panel) {
+      panel.hidden = panel.dataset.publication !== name;
+    });
+    $$('[data-pub-tab]').forEach(function (tab) {
+      var active = tab.dataset.pubTab === name;
+      tab.classList.toggle('is-on', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.tabIndex = active ? 0 : -1;
+    });
+  }
+
+  function bindPublicationTabs() {
+    $$('[data-pub-tab]').forEach(function (tab) {
+      tab.addEventListener('click', function () { showPublication(tab.dataset.pubTab); });
+    });
+    bindTabs('[data-pub-tab]', function (tab) { showPublication(tab.dataset.pubTab); });
+    showPublication('moments');
+  }
+
+  function syncSettings(settings) {
+    if (!el.ambience) return;
+    el.ambience.checked = settings.ambience;
+    el.compact.checked = settings.compactPhotos;
+    el.sort.value = settings.momentSort;
+  }
+
+  function saveSettings() {
+    try {
+      var next = window.SugarSettings.set({
+        ambience: el.ambience.checked,
+        compactPhotos: el.compact.checked,
+        momentSort: el.sort.value
+      });
+      syncSettings(next);
+      el.settingsHint.textContent = '已保存，回到首页后自动生效。';
+    } catch (e) {
+      el.settingsHint.textContent = '浏览器不让保存设置，这次修改只在当前页面有效。';
+      toast('设置没有保存下来', true);
+    }
+  }
+
+  function bindSettings() {
+    if (!el.ambience) return;
+    if (!window.SugarSettings) {
+      el.settingsHint.textContent = '设置模块没有加载，请刷新后再试。';
+      return;
+    }
+    syncSettings(window.SugarSettings.get());
+    [el.ambience, el.compact, el.sort].forEach(function (input) {
+      input.addEventListener('change', saveSettings);
+    });
+    el.resetSettings.addEventListener('click', function () {
+      try {
+        syncSettings(window.SugarSettings.reset());
+        el.settingsHint.textContent = '已恢复默认设置，本地照片和收藏都没有动。';
+      } catch (e) {
+        el.settingsHint.textContent = '浏览器不让保存设置，暂时没有重置成功。';
+        toast('设置没有重置成功', true);
+      }
+    });
+  }
+
   /* ---------- 主流程 ---------- */
 
   function load() {
@@ -287,46 +494,56 @@
       ? '站主 · 这个罐子是你起的头'
       : '来串门的朋友 · 随手留一句就走';
 
-    var q = 'select=id,image_url,caption,created_at&author=eq.' +
-      encodeURIComponent(ME) + '&order=created_at.desc&limit=200';
+    var momentsP = apiGetAll('/moments',
+      'select=id,image_url,caption,created_at&author=eq.' + encodeURIComponent(ME) +
+      '&order=created_at.desc');
+    var saidP = apiGetAll('/comments',
+      'select=id,moment_id,body,created_at,parent_id&author=eq.' + encodeURIComponent(ME) +
+      '&order=created_at.desc');
 
-    apiGet('/moments', q)
-      .then(function (moments) {
-        moments = moments || [];
-        renderGrid(moments);
-        el.statM.textContent = moments.length;
-        el.myCount.textContent = moments.length + ' 张';
-
-        var ids = moments.map(function (m) { return '"' + m.id + '"'; }).join(',');
-
-        var saidP = apiGet('/comments',
-          'select=id,moment_id,body,created_at&author=eq.' + encodeURIComponent(ME) +
-          '&order=created_at.desc&limit=200')
-          .then(function (rows) {
-            rows = rows || [];
-            renderSaid(rows);
-            el.statC.textContent = rows.length;
+    Promise.all([momentsP, saidP])
+      .then(function (result) {
+        var moments = result[0] || [];
+        var said = result[1] || [];
+        var myIds = said.map(function (c) { return c.id; });
+        return directReplies(myIds).then(function (received) {
+          return momentMap(said, received).then(function (momentsById) {
+            return { moments: moments, said: said, received: received, momentsById: momentsById };
           });
+        });
+      })
+      .then(function (data) {
+        renderGrid(data.moments);
+        renderSaid(data.said, data.momentsById);
+        renderReceived(data.received, data.said, data.momentsById);
 
-        var recvP = (ids
-          ? apiGet('/comments',
-              'select=id,moment_id,author,body,created_at&moment_id=in.(' + ids + ')' +
-              '&author=neq.' + encodeURIComponent(ME) +
-              '&order=created_at.desc&limit=200')
-          : Promise.resolve([]))
-          .then(function (rows) {
-            rows = rows || [];
-            renderReceived(rows);
-            el.statR.textContent = rows.length;
-          });
-
-        return Promise.all([saidP, recvP]);
+        [el.statM, el.contentM, el.pubM].forEach(function (node) {
+          node.textContent = fmtNum(data.moments.length);
+        });
+        [el.statC, el.contentC, el.pubC].forEach(function (node) {
+          node.textContent = fmtNum(data.said.length);
+        });
+        [el.statR, el.contentR, el.pubR].forEach(function (node) {
+          node.textContent = fmtNum(data.received.length);
+        });
+        el.myCount.textContent = fmtNum(data.moments.length) + ' 张';
       })
       .catch(function (err) {
-        el.meta.textContent = '没读出来：' + humanError(err);
-        el.grid.innerHTML = '';
-        el.received.innerHTML = '';
-        el.said.innerHTML = '';
+        var message = humanError(err);
+        el.meta.textContent = '没读出来：' + message;
+        el.grid.hidden = false;
+        el.grid.innerHTML = '<p class="prof-empty">没读出来：' + esc(message) + '<br>请刷新后再试。</p>';
+        el.emptyM.hidden = true;
+        el.said.hidden = false;
+        el.said.innerHTML = '<li class="prof-empty">评论没有读出来，请刷新后再试。</li>';
+        el.emptyS.hidden = true;
+        el.received.hidden = false;
+        el.received.innerHTML = '<li class="prof-empty">回复没有读出来，请刷新后再试。</li>';
+        el.emptyR.hidden = true;
+        [el.statM, el.statC, el.statR, el.contentM, el.contentC, el.contentR, el.pubM, el.pubC, el.pubR].forEach(function (node) {
+          node.textContent = '—';
+        });
+        el.myCount.textContent = '—';
         toast('加载失败，等一下再试', true);
       });
   }
@@ -340,7 +557,13 @@
   }
 
   if (el.logout) el.logout.addEventListener('click', logout);
-  function boot() { load(); loadVisits(); }
+  function boot() {
+    bindPanels();
+    bindPublicationTabs();
+    bindSettings();
+    load();
+    loadVisits();
+  }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);

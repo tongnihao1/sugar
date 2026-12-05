@@ -279,3 +279,58 @@ input::placeholder{color:var(--ink-faint);opacity:.65}
   .ticket.is-passed .stamp{animation:none;opacity:.9;transform:rotate(-21deg) scale(1)}
   #captcha{transition:none}
 }
+
+/* ===== 现代化细节 ===== */
+.ticket{
+  border-radius:18px;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.9) inset,
+    0 50px 90px -34px rgba(0,0,0,.86),
+    0 18px 34px -16px rgba(0,0,0,.55);
+}
+.ticket::before{border-radius:18px}
+.tape{opacity:.85}
+
+.kicker{letter-spacing:.16em}
+.ticket h1{letter-spacing:.025em}
+.lede{color:#6B5158}
+
+/* 填充式输入，比下划线更像现在的产品 */
+input[type=text],input[type=password]{
+  border:1px solid rgba(60,42,46,.14);
+  border-radius:12px;
+  background:rgba(255,255,255,.72);
+  padding:11px 13px;
+  font-size:.98rem;
+  transition:border-color .22s,box-shadow .22s,background-color .22s;
+}
+input[type=text]:focus,input[type=password]:focus{
+  border-color:rgba(223,97,137,.62);
+  background:#FFFFFF;
+  box-shadow:0 0 0 4px rgba(223,97,137,.12);
+}
+.field-pass input{padding-right:42px}
+.peek{
+  right:6px;
+  bottom:5px;
+  width:30px;height:30px;
+  border-radius:8px;
+}
+#captcha{
+  border-radius:10px;
+  transform:none;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 8px 18px -12px rgba(60,42,46,.55);
+}
+#captcha:hover{transform:scale(1.03)}
+
+.go{
+  padding:14px 0;
+  background:linear-gradient(135deg,#E96E94 0%,#C63B66 78%);
+  letter-spacing:.12em;
+  font-weight:500;
+  box-shadow:0 1px 0 rgba(255,255,255,.28) inset,0 16px 28px -14px rgba(168,47,88,.8);
+}
+.go:hover:not(:disabled){
+  background:linear-gradient(135deg,#E4648B 0%,#BC3560 78%);
+  box-shadow:0 1px 0 rgba(255,255,255,.28) inset,0 20px 32px -14px rgba(168,47,88,.75);
+}

@@ -10,7 +10,8 @@
 <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="css/style.css?v=20251204c">
-<link rel="stylesheet" href="css/friends.css?v=20251117a">
+<link rel="stylesheet" href="css/friends.css?v=20251205a">
+<link rel="stylesheet" href="css/modern.css?v=20251205b">
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -121,6 +122,10 @@
     <figure class="post-photo"><img data-photo alt=""></figure>
     <div class="post-talk">
       <ul class="talk-list" data-talklist></ul>
+      <div class="talk-replying" data-replying hidden>
+        <span>正在回复 <b data-replyname></b></span>
+        <button type="button" data-replycancel>取消</button>
+      </div>
       <form class="talk-form" data-talkform autocomplete="off">
         <input type="text" class="talk-input" data-talkinput maxlength="800" placeholder="回一句…">
         <button type="submit" class="talk-send" data-talksend>发送</button>
@@ -131,7 +136,7 @@
 </template>
 
 <script src="js/auth.js?v=20251117a"></script>
-<script src="js/friends.js?v=20251117a"></script>
+<script src="js/friends.js?v=20251205a"></script>
 <script src="js/visit.js?v=20251204c"></script>
 </body>
 </html>

@@ -217,3 +217,40 @@ body.is-focus{cursor:default}
   .print{transition:none;opacity:1;transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(1)}
   .print.is-star{transform:translate(-50%,-50%) scale(1)}
 }
+
+/* ===== 现代化细节 ===== */
+.bar{
+  background:linear-gradient(180deg,rgba(15,6,16,.78) 0%,rgba(15,6,16,.30) 62%,rgba(15,6,16,0) 100%);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+}
+.title h1{letter-spacing:.03em}
+.back,.reshuffle{
+  background:rgba(246,230,225,.07);
+  border-color:rgba(246,230,225,.20);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+.back:hover{background:rgba(246,230,225,.12)}
+.reshuffle{
+  background:rgba(223,97,137,.20);
+  border-color:rgba(223,97,137,.55);
+}
+.reshuffle:hover{background:rgba(223,97,137,.30)}
+
+.print{
+  border-radius:10px;
+  padding:.55rem .55rem 2rem;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.75) inset,
+    0 26px 44px -20px rgba(0,0,0,.82),
+    0 8px 18px -10px rgba(0,0,0,.55);
+}
+.print img{border-radius:5px}
+.print .cap{letter-spacing:.03em}
+
+.hint{
+  background:linear-gradient(180deg,rgba(16,7,13,0) 0%,rgba(16,7,13,.55) 42%,rgba(16,7,13,.72) 100%);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+}

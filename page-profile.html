@@ -4,14 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>糖霜小站 · 我的主页</title>
-<script>/* sugar-lane gate */try{if(sessionStorage.getItem('sugar-lane:key')!=='open'){var t=(location.pathname.split('/').pop()||'index.html');location.replace('login.html?to='+encodeURIComponent(t));}}catch(e){}</script>
+<script>/* sugar-lane gate */try{if(sessionStorage.getItem('sugar-lane:key')!=='open'){var t=(location.pathname.split('/').pop()||'index.html')+location.hash;location.replace('login.html?to='+encodeURIComponent(t));}}catch(e){}</script>
 <meta name="description" content="糖霜小站的个人主页：看看自己贴过哪些照片、回过哪些话。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23FCE3EA'/%3E%3Cpath d='M16 24.5s-8.4-5.4-8.4-11.4A4.7 4.7 0 0116 10a4.7 4.7 0 018.4 3.1c0 6-8.4 11.4-8.4 11.4z' fill='%23DF6189'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="css/style.css?v=20251204d">
 <link rel="stylesheet" href="css/friends.css?v=20251117a">
-<link rel="stylesheet" href="css/profile.css?v=20251204d">
+<link rel="stylesheet" href="css/profile.css?v=20251205a">
+<link rel="stylesheet" href="css/modern.css?v=20251205b">
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -31,7 +32,7 @@
   </div>
 </nav>
 
-<main>
+<main class="prof-main">
   <!-- ===== 身份卡 ===== -->
   <section class="prof-head">
     <div class="prof-wrap">
@@ -47,15 +48,15 @@
         <div class="prof-stats">
           <div class="prof-stat">
             <b id="statMoments">—</b>
-            <span>贴过的照片</span>
+            <span>朋友圈</span>
           </div>
           <div class="prof-stat">
             <b id="statComments">—</b>
-            <span>回过的话</span>
+            <span>我的评论</span>
           </div>
           <div class="prof-stat">
             <b id="statReceived">—</b>
-            <span>收到的话</span>
+            <span>收到回复</span>
           </div>
         </div>
         <div class="prof-actions">
@@ -66,80 +67,182 @@
     </div>
   </section>
 
-  <!-- ===== 我贴过的 ===== -->
-  <section class="prof-section">
-    <div class="prof-wrap">
-      <div class="prof-section-head">
-        <h2>我贴过的</h2>
-        <span class="counter" id="myCount">—</span>
-      </div>
-      <div class="prof-grid" id="profGrid">
-        <p class="prof-loading">正在翻你的相册…</p>
-      </div>
-      <p class="prof-empty" id="profEmpty" hidden>
-        还没有贴过照片。去<a href="page-friends.html">朋友圈</a>贴第一张，这里就有东西了。
-      </p>
-    </div>
-  </section>
+  <div class="prof-wrap prof-layout">
+    <!-- ===== 左侧功能栏 ===== -->
+    <aside class="prof-sidebar">
+      <p class="prof-side-kicker">我的糖罐</p>
+      <nav class="prof-tabs" role="tablist" aria-label="我的主页功能" aria-orientation="vertical">
+        <a class="prof-tab" id="tab-settings" href="#settings" role="tab" aria-selected="false" aria-controls="settings" tabindex="-1" data-panel-link="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.08A1.7 1.7 0 0 0 8.96 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15 1.7 1.7 0 0 0 3.08 14H3v-4h.08A1.7 1.7 0 0 0 4.6 8.96a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6 1.7 1.7 0 0 0 10 3.08V3h4v.08A1.7 1.7 0 0 0 15.04 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9 1.7 1.7 0 0 0 20.92 10H21v4h-.08A1.7 1.7 0 0 0 19.4 15z"/></svg>
+          <span><b>设置</b><small>让小站更合手</small></span>
+        </a>
+        <a class="prof-tab" id="tab-about" href="#about" role="tab" aria-selected="false" aria-controls="about" tabindex="-1" data-panel-link="about">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.2v.2"/></svg>
+          <span><b>关于</b><small>这间小站的来历</small></span>
+        </a>
+        <a class="prof-tab" id="tab-stats" href="#stats" role="tab" aria-selected="false" aria-controls="stats" tabindex="-1" data-panel-link="stats">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7M3 20h18"/></svg>
+          <span><b>统计</b><small>看看留下的痕迹</small></span>
+        </a>
+        <a class="prof-tab" id="tab-publications" href="#publications" role="tab" aria-selected="true" aria-controls="publications" data-panel-link="publications">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          <span><b>我的发布</b><small>照片与来往的话</small></span>
+        </a>
+      </nav>
+      <p class="prof-side-note">把喜欢的瞬间收好，<br>把普通的日子过甜。</p>
+    </aside>
 
-  <!-- ===== 别人在我这儿说的话 ===== -->
-  <section class="prof-section">
-    <div class="prof-wrap">
-      <div class="prof-section-head">
-        <h2>别人在我这儿说的话</h2>
-      </div>
-      <ul class="prof-received" id="profReceived">
-        <li class="prof-loading">正在听…</li>
-      </ul>
-      <p class="prof-empty" id="recvEmpty" hidden>
-        还没有人在这儿的照片下回过话。安静也是一种甜。
-      </p>
-    </div>
-  </section>
+    <div class="prof-panels">
+      <!-- ===== 设置 ===== -->
+      <section class="prof-panel" id="settings" role="tabpanel" aria-labelledby="tab-settings" data-panel="settings" hidden>
+        <div class="prof-panel-head">
+          <p class="prof-eyebrow">PREFERENCES</p>
+          <h2>顺手，就是好</h2>
+          <p>这些偏好只保存在当前浏览器，回到首页后自动应用。</p>
+        </div>
+        <div class="prof-settings">
+          <label class="prof-setting" for="settingAmbience">
+            <span><b>首页氛围效果</b><small>糖粒轻轻飘落，指针带着一团柔光</small></span>
+            <input type="checkbox" id="settingAmbience">
+          </label>
+          <label class="prof-setting" for="settingCompact">
+            <span><b>紧凑照片墙</b><small>同一屏多放几张糖纸，照片本身不会变化</small></span>
+            <input type="checkbox" id="settingCompact">
+          </label>
+          <label class="prof-setting" for="settingSort">
+            <span><b>心事默认排序</b><small>每次打开首页，先按这个顺序翻心事</small></span>
+            <select id="settingSort">
+              <option value="new">刚刚发生</option>
+              <option value="sweet">甜度从高到低</option>
+              <option value="easy">最容易陷进去</option>
+            </select>
+          </label>
+        </div>
+        <div class="prof-setting-foot">
+          <button class="btn btn-ghost" id="resetSettings" type="button">恢复默认设置</button>
+          <p id="settingsHint" role="status">不会影响本地照片、收藏或朋友圈内容。</p>
+        </div>
+      </section>
 
-  <!-- ===== 圣诞树的访客 ===== -->
-  <section class="prof-section">
-    <div class="prof-wrap">
-      <div class="prof-section-head">
-        <h2>站里来过谁</h2>
-        <span class="counter" id="visitTotal">—</span>
-      </div>
-      <div class="prof-visit-grid" id="visitGrid">
-        <p class="prof-loading">正在数…</p>
-      </div>
-      <p class="prof-visit-note">
-        只数打开次数，不记名字，也不存 IP：同一个人多开几次就算几次。
-        「网站」是首页、朋友圈、照片桌这些页面，「圣诞树」单独一栏，两边分开算。
-      </p>
-      <ul class="prof-visit-recent" id="visitRecent" hidden></ul>
-    </div>
-  </section>
+      <!-- ===== 关于 ===== -->
+      <section class="prof-panel" id="about" role="tabpanel" aria-labelledby="tab-about" data-panel="about" hidden>
+        <div class="prof-panel-head">
+          <p class="prof-eyebrow">ABOUT SUGAR LANE</p>
+          <h2>一个小站，一罐糖</h2>
+          <p>把舍不得删的照片、想说又没说完的话，放在一个慢慢翻的地方。</p>
+        </div>
+        <div class="prof-about-card">
+          <span class="tape" aria-hidden="true"></span>
+          <p class="prof-about-hand">日子不一定要轰轰烈烈，<br>有一点甜就值得记住。</p>
+          <p>这里没有追赶热度的任务，也不必把每一张图修得完美。晚霞、猫、一顿外卖、出租房的窗台，都可以成为以后再看一眼的理由。</p>
+        </div>
+        <div class="prof-about-data">
+          <h3>东西都放在哪儿</h3>
+          <dl>
+            <div><dt>首页照片</dt><dd>压缩后只存当前浏览器，不上传；清除浏览器数据会一并删除。</dd></div>
+            <div><dt>朋友圈</dt><dd>照片、动态和评论保存在站点的 Supabase 小库里。</dd></div>
+            <div><dt>偏好与收藏</dt><dd>只存当前浏览器；隐私模式或更换访问地址可能读不到。</dd></div>
+            <div><dt>登录钥匙</dt><dd>只保留在本次会话，退出登录不会删除本地照片。</dd></div>
+          </dl>
+        </div>
+        <div class="prof-about-actions">
+          <a class="btn btn-primary" href="page-friends.html">去朋友圈</a>
+          <a class="btn btn-ghost" href="page-gallery.html">打开照片桌</a>
+          <a class="btn btn-ghost" href="index.html#photos">回首页放照片</a>
+        </div>
+      </section>
 
-  <!-- ===== 我回过的话 ===== -->
-  <section class="prof-section">
-    <div class="prof-wrap">
-      <div class="prof-section-head">
-        <h2>我说过的话</h2>
-      </div>
-      <ul class="prof-said" id="profSaid">
-        <li class="prof-loading">正在数…</li>
-      </ul>
-      <p class="prof-empty" id="saidEmpty" hidden>
-        还没回过谁的话。下次看完照片，记得留一句。
-      </p>
+      <!-- ===== 统计 ===== -->
+      <section class="prof-panel" id="stats" role="tabpanel" aria-labelledby="tab-stats" data-panel="stats" hidden>
+        <div class="prof-panel-head prof-panel-head-row">
+          <div>
+            <p class="prof-eyebrow">A LITTLE RECORD</p>
+            <h2>这些日子，留下的痕迹</h2>
+            <p>一边是自己的内容，一边是小站被打开的次数。</p>
+          </div>
+          <span class="counter" id="visitTotal">—</span>
+        </div>
+        <div class="prof-content-stats" aria-label="我的内容统计">
+          <article><span>我发的朋友圈</span><b id="contentStatM">—</b><small>张糖纸</small></article>
+          <article><span>我发表的评论</span><b id="contentStatC">—</b><small>句评论与回复</small></article>
+          <article><span>别人回复我的</span><b id="contentStatR">—</b><small>句直接回复</small></article>
+        </div>
+        <div class="prof-stats-divider"><h3>小站访问</h3><span>不记名字，也不存 IP</span></div>
+        <div class="prof-visit-grid" id="visitGrid">
+          <p class="prof-loading">正在数…</p>
+        </div>
+        <p class="prof-visit-note">
+          只数打开次数：同一个人多开几次就算几次。「网站」是首页、朋友圈、照片桌这些页面，「圣诞树」单独一栏，两边分开算。
+        </p>
+        <ul class="prof-visit-recent" id="visitRecent" hidden></ul>
+      </section>
+
+      <!-- ===== 我的发布 ===== -->
+      <section class="prof-panel" id="publications" role="tabpanel" aria-labelledby="tab-publications" data-panel="publications">
+        <div class="prof-panel-head">
+          <p class="prof-eyebrow">MY LITTLE ARCHIVE</p>
+          <h2>我留下的，和我收到的</h2>
+          <p>朋友圈、说过的话、直接回复我的话，各自收在一格。</p>
+        </div>
+        <div class="prof-subtabs" role="tablist" aria-label="我的发布分类">
+          <button class="prof-subtab is-on" id="pubTabMoments" type="button" role="tab" aria-selected="true" aria-controls="pubMoments" data-pub-tab="moments">
+            我发的朋友圈 <span id="pubMomentCount">—</span>
+          </button>
+          <button class="prof-subtab" id="pubTabComments" type="button" role="tab" aria-selected="false" aria-controls="pubComments" tabindex="-1" data-pub-tab="comments">
+            我发表的评论 <span id="pubCommentCount">—</span>
+          </button>
+          <button class="prof-subtab" id="pubTabReplies" type="button" role="tab" aria-selected="false" aria-controls="pubReplies" tabindex="-1" data-pub-tab="replies">
+            别人回复我的 <span id="pubReplyCount">—</span>
+          </button>
+        </div>
+
+        <div class="prof-publication" id="pubMoments" role="tabpanel" aria-labelledby="pubTabMoments" data-publication="moments">
+          <div class="prof-section-head">
+            <h3>贴过的糖纸</h3>
+            <span class="counter" id="myCount">—</span>
+          </div>
+          <div class="prof-grid" id="profGrid">
+            <p class="prof-loading">正在翻你的相册…</p>
+          </div>
+          <p class="prof-empty" id="profEmpty" hidden>
+            还没有发过朋友圈。去<a href="page-friends.html">朋友圈</a>贴第一张，这里就有东西了。
+          </p>
+        </div>
+
+        <div class="prof-publication" id="pubComments" role="tabpanel" aria-labelledby="pubTabComments" data-publication="comments" hidden>
+          <div class="prof-section-head"><h3>我发表过的评论与回复</h3></div>
+          <ul class="prof-said" id="profSaid">
+            <li class="prof-loading">正在数…</li>
+          </ul>
+          <p class="prof-empty" id="saidEmpty" hidden>
+            还没留下评论。下次看完照片，记得留一句。
+          </p>
+        </div>
+
+        <div class="prof-publication" id="pubReplies" role="tabpanel" aria-labelledby="pubTabReplies" data-publication="replies" hidden>
+          <div class="prof-section-head"><h3>别人直接回复我的话</h3></div>
+          <ul class="prof-received" id="profReceived">
+            <li class="prof-loading">正在听…</li>
+          </ul>
+          <p class="prof-empty" id="recvEmpty" hidden>
+            还没有直接回复。普通评论和直接回复会分开收好。
+          </p>
+        </div>
+      </section>
     </div>
-  </section>
+  </div>
 </main>
 
 <footer class="fri-foot">
   <div class="fri-wrap">
-    <p>这些数字只算你自己这一份，别人看不到。</p>
+    <p>内容按当前账号整理；本地照片与设置只存在这台设备的浏览器里。</p>
   </div>
 </footer>
 
 <div class="fri-toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/auth.js?v=20251117a"></script>
-<script src="js/profile.js?v=20251204d"></script>
+<script src="js/settings.js?v=20251205a"></script>
+<script src="js/profile.js?v=20251205a"></script>
 </body>
 </html>

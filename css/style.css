@@ -470,6 +470,11 @@ img{display:block;max-width:100%}
   align-items:start;
 }
 .wall:has(> .snap:nth-child(5):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+.compact-photos .wall,
+.compact-photos .wall:has(> .snap:nth-child(5):last-child){
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:12px;
+}
 .snap{
   position:relative;
   margin:0;

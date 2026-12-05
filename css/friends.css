@@ -341,6 +341,9 @@
 }
 .talk-list{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:7px}
 .talk-item{
+  display:flex;
+  align-items:center;
+  gap:10px;
   font-size:.86rem;
   line-height:1.7;
   padding:7px 11px;
@@ -348,12 +351,56 @@
   background:var(--paper);
   word-break:break-word;
 }
+.talk-item.is-reply{background:linear-gradient(110deg,var(--paper),rgba(252,227,234,.48))}
 .talk-item b{
   color:var(--rose-deep);
   font-weight:500;
   margin-right:.5em;
 }
 .talk-item span{color:var(--ink-2)}
+.talk-text{flex:1 1 auto;min-width:0}
+.talk-item .talk-reply-to{
+  margin-right:.5em;
+  color:var(--ink-3);
+  font-size:.72rem;
+}
+.talk-reply{
+  flex:0 0 auto;
+  min-width:40px;
+  min-height:30px;
+  padding:3px 7px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--ink-3);
+  font-size:.7rem;
+  cursor:pointer;
+  transition:color .2s,background-color .2s;
+}
+.talk-reply:hover{color:var(--rose-deep);background:rgba(223,97,137,.08)}
+.talk-replying{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:0 0 8px;
+  padding:6px 10px;
+  border-radius:9px;
+  background:rgba(252,227,234,.52);
+  color:var(--ink-3);
+  font-size:.72rem;
+}
+.talk-replying[hidden]{display:none}
+.talk-replying b{color:var(--rose-deep);font-weight:500}
+.talk-replying button{
+  min-height:28px;
+  padding:2px 6px;
+  border:0;
+  background:transparent;
+  color:var(--rose-deep);
+  font-size:.72rem;
+  cursor:pointer;
+}
 .talk-form{display:flex;gap:8px;align-items:center}
 .talk-input{
   flex:1 1 auto;

@@ -7,6 +7,12 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const settings = window.SugarSettings ? window.SugarSettings.get() : {
+    ambience: true,
+    compactPhotos: false,
+    momentSort: 'new'
+  };
+  document.body.classList.toggle('compact-photos', settings.compactPhotos);
 
   /* ===== 今天的日期（印章） ===== */
   const today = new Date();
@@ -24,7 +30,7 @@
 
   /* ===== 跟随指针的柔光 ===== */
   const glow = $('#cursorGlow');
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduceMotion) {
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduceMotion && settings.ambience) {
     let queued = false, gx = 0, gy = 0;
     window.addEventListener('pointermove', (e) => {
       gx = e.clientX; gy = e.clientY;
@@ -43,7 +49,10 @@
   /* ===== 飘落的糖粒 ===== */
   (function sugarFall() {
     const cvs = $('#sugarFall');
-    if (!cvs || reduceMotion) return;
+    if (!cvs || reduceMotion || !settings.ambience) {
+      if (cvs) cvs.style.display = 'none';
+      return;
+    }
     const ctx = cvs.getContext('2d');
     const COLORS = ['#F4A98B', '#DF6189', '#79C3AC', '#F7DE9E', '#EFA0B0'];
     let W = 0, H = 0, bits = [], raf = 0;
@@ -164,6 +173,7 @@
       t.objectStore(STORE).put(item);
       t.oncomplete = () => resolve();
       t.onerror = () => reject(t.error);
+      t.onabort = () => reject(t.error || new Error('photo save aborted'));
     }));
   }
 
@@ -215,6 +225,7 @@
   const fileInput = $('#fileInput');
   let photos = [];
   let liveUrls = [];
+  let photosReady = null;
 
   function fmtDate(ts) {
     const d = new Date(ts);
@@ -280,12 +291,14 @@
       toast('这些文件里没有能认出来的图片');
       return;
     }
+    if (photosReady) await photosReady;
+
     const titleEl = $('.dz-title', dropZone);
     const oldTitle = titleEl.textContent;
     dropZone.classList.add('is-busy');
     titleEl.textContent = '正在包糖纸…';
 
-    let ok = 0, bad = 0;
+    let saved = 0, temporary = 0, bad = 0;
     for (const f of files) {
       try {
         const out = await shrink(f, 1400, 0.82);
@@ -299,12 +312,13 @@
         };
         try {
           await dbPut(item);
+          saved++;
         } catch (e) {
           memoFallback.push(item);
+          temporary++;
         }
         photos.push(item);
         renderWall();
-        ok++;
       } catch (err) {
         bad++;
         console.warn('读不出这张图', f && f.name, err);
@@ -314,9 +328,12 @@
     dropZone.classList.remove('is-busy');
     titleEl.textContent = oldTitle;
 
-    if (ok && bad) toast('放进来了 ' + ok + ' 张，还有 ' + bad + ' 张读不出来');
-    else if (ok) toast(ok === 1 ? '放进来了，去看看吧' : ('放进来了 ' + ok + ' 张'));
-    else toast('这几张读不出来，换 JPG 或 PNG 再试试');
+    const notes = [];
+    if (saved) notes.push(saved + ' 张已保存，刷新后仍在');
+    if (temporary) notes.push(temporary + ' 张只在本次打开期间有效');
+    if (bad) notes.push(bad + ' 张读不出来');
+    if (!saved && !temporary) toast('这几张读不出来，换 JPG 或 PNG 再试试');
+    else toast(notes.join('；'));
   }
 
   /* 拖拽 */
@@ -428,7 +445,7 @@
   /* ===== 心事列表 ===== */
   const jobList = $('#jobList');
   const jobEmpty = $('#jobEmpty');
-  const state = { q: '', stage: 'all', sort: 'new', onlySaved: false };
+  const state = { q: '', stage: 'all', sort: settings.momentSort, onlySaved: false };
 
   function filterJobs() {
     let list = MOMENTS.slice();
@@ -703,17 +720,20 @@
   });
 
   /* ===== 启动 ===== */
+  $('#jobSort').value = state.sort;
   renderJobs();
   drawPayChart();
 
-  dbAll().then((list) => {
+  photosReady = dbAll().then((list) => {
     photos = list;
     renderWall();
   }).catch((err) => {
     console.warn('本地数据库打不开，照片只在这次打开期间有效', err);
     photos = memoFallback.slice();
     renderWall();
-    toast('这台浏览器不让存东西，照片只在这次打开期间在');
+    toast('这台浏览器不让存东西，照片只在这次打开期间有效');
+  }).then(() => {
+    wall.setAttribute('aria-busy', 'false');
   });
 
 })();

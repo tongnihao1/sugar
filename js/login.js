@@ -26,9 +26,9 @@
   function pickTarget() {
     var to = '';
     try { to = new URLSearchParams(location.search).get('to') || ''; } catch (e) { to = ''; }
-    if (!/^(index\.html|page-gallery\.html|page-friends\.html|page-profile\.html|museum\/(index|page-[a-z-]+)\.html)$/.test(to)) {
-      to = 'index.html';
-    }
+    var ordinaryPage = /^(index\.html|page-gallery\.html|page-friends\.html|museum\/(index|page-[a-z-]+)\.html)$/.test(to);
+    var profilePanel = /^page-profile\.html(?:#(?:settings|about|stats|publications))?$/.test(to);
+    if (!ordinaryPage && !profilePanel) to = 'index.html';
     return to;
   }
   var target = pickTarget();

@@ -206,17 +206,46 @@
     var form = $('[data-talkform]', node);
     var input = $('[data-talkinput]', node);
     var hint = $('[data-talkhint]', node);
+    var sendBtn = $('[data-talksend]', node);
+    var replyBar = $('[data-replying]', node);
+    var replyName = $('[data-replyname]', node);
+    var replyTo = null;
+
+    function clearReply() {
+      replyTo = null;
+      replyBar.hidden = true;
+      input.placeholder = '回一句…';
+      sendBtn.textContent = '发送';
+    }
 
     renderComments(list, m.comments || []);
+
+    list.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-reply]');
+      if (!btn) return;
+      var target = (m.comments || []).find(function (c) { return c.id === btn.dataset.reply; });
+      if (!target) return;
+      replyTo = target;
+      replyName.textContent = target.author || '某人';
+      replyBar.hidden = false;
+      input.placeholder = '回复 ' + (target.author || '某人') + '…';
+      sendBtn.textContent = '回复';
+      hint.textContent = '';
+      input.focus();
+    });
+
+    $('[data-replycancel]', node).addEventListener('click', clearReply);
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var body = input.value.trim();
       if (!body) { input.focus(); return; }
-      var btn = $('[data-talksend]', node);
-      btn.disabled = true;
+      var parentId = replyTo ? replyTo.id : '';
+      var payload = { moment_id: m.id, author: ME || '某人', body: body };
+      if (parentId) payload.parent_id = parentId;
+      sendBtn.disabled = true;
       hint.textContent = '正在送出…';
-      apiPost('/comments', { moment_id: m.id, author: ME || '某人', body: body }, 'return=representation')
+      apiPost('/comments', payload, 'return=representation')
         .then(function (rows) {
           var row = rows && rows[0];
           if (row) {
@@ -226,23 +255,32 @@
           }
           input.value = '';
           hint.textContent = '';
+          clearReply();
           bumpCommentCount(1);
         })
         .catch(function (err) {
           hint.textContent = '没送出去：' + humanError(err);
         })
-        .then(function () { btn.disabled = false; });
+        .then(function () { sendBtn.disabled = false; });
     });
 
     return node;
   }
 
   function renderComments(list, comments) {
+    var byId = {};
+    comments.forEach(function (c) { byId[c.id] = c; });
     var html = '';
     for (var i = 0; i < comments.length; i++) {
       var c = comments[i];
-      html += '<li class="talk-item"><b>' + esc(c.author) + '</b>' +
-        '<span>' + esc(c.body) + '</span></li>';
+      var parent = c.parent_id ? byId[c.parent_id] : null;
+      var context = c.parent_id
+        ? '<span class="talk-reply-to">回复 ' + esc(parent ? parent.author : '一条评论') + '</span>'
+        : '';
+      html += '<li class="talk-item' + (c.parent_id ? ' is-reply' : '') + '">' +
+        '<p class="talk-text"><b>' + esc(c.author) + '</b>' + context +
+        '<span>' + esc(c.body) + '</span></p>' +
+        '<button class="talk-reply" type="button" data-reply="' + esc(c.id) + '" aria-label="回复 ' + esc(c.author) + '">回复</button></li>';
     }
     list.innerHTML = html;
   }
@@ -252,6 +290,7 @@
     if (/permission denied/i.test(s)) return '这台机器没有这个权限，让站主看一下库里的授权';
     if (/violates row-level security/i.test(s)) return '这条内容不符合规则，改一下再试';
     if (/Failed to fetch|NetworkError/i.test(s)) return '连不上服务器，等一下再试';
+    if (/parent_id.*does not exist|parent_id.*could not be found/i.test(s)) return '评论回复还没启用，请先执行 add-comment-replies.sql';
     return s.replace(/^[{"].*?"message":"?([^",}]+).*$/, '$1').slice(0, 120);
   }
 
@@ -291,7 +330,7 @@
         }
         var ids = rows.map(function (r) { return '"' + r.id + '"'; }).join(',');
         return apiGet('/comments',
-            'select=id,moment_id,author,body,created_at&order=created_at.asc&limit=500&moment_id=in.(' + ids + ')')
+            'select=id,moment_id,author,body,created_at,parent_id&order=created_at.asc&limit=500&moment_id=in.(' + ids + ')')
           .then(function (comments) {
             var byMoment = {};
             (comments || []).forEach(function (c) {
