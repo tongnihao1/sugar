@@ -9,3 +9,6 @@ image/hy_img/
 
 # 本地测试用的临时页面，不进仓库
 _test/
+
+# 分享功能生成的网站打包副本，不进仓库
+.trae-html-share-packages/
